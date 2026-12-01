@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="reading">
+  <a href="{{ url_for('desk.index') }}">← Editorial desk</a>
+  <h1>{{ 'Edit article' if article else 'New article' }}</h1>
+  {% if article and article.published_at %}
+  <p><a href="{{ url_for('public.article', slug=article.slug) }}">View published article</a></p>
+  {% endif %}
+  {% if error %}<p class="notice error" role="alert">{{ error }} If you selected a cover, attach it again.</p>{% endif %}
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if article %}<input type="hidden" name="revision" value="{{ article.updated_at }}">{% endif %}
+    <label>Title <input name="title" value="{{ form.title or '' }}" required maxlength="180"></label>
+    <label>URL slug
+      <input name="slug" value="{{ form.slug or '' }}" maxlength="120"{% if article %} readonly{% endif %}>
+      {% if not article %}<small>Leave blank to generate from the title.</small>{% endif %}
+    </label>
+    <label>Section
+      <select name="category" required>
+        <option value="">Choose a section</option>
+        {% for slug, label in categories.items() %}
+        <option value="{{ slug }}"{% if form.category == slug %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Summary <textarea name="summary" rows="3" required maxlength="300">{{ form.summary or '' }}</textarea></label>
+    <label>Article <textarea name="body" rows="12" required maxlength="100000">{{ form.body or '' }}</textarea>
+      <small>Separate paragraphs with a blank line.</small>
+    </label>
+    {% if article and article.cover %}
+    <img class="preview" src="{{ url_for('public.cover', name=article.cover) }}" alt="{{ article.cover_alt }}">
+    <label class="check"><input type="checkbox" name="remove_cover"{% if form.remove_cover %} checked{% endif %}> Remove current cover</label>
+    {% endif %}
+    <label>Cover image <input name="cover" type="file" accept="image/jpeg,image/png,image/webp">
+      <small>JPEG, PNG or WebP. The entire form can be up to 10 MB.</small>
+    </label>
+    <label>Cover alt text <input name="cover_alt" value="{{ form.cover_alt or '' }}" maxlength="250"></label>
+    <label class="check"><input type="checkbox" name="featured"{% if form.featured %} checked{% endif %}> Feature on the homepage</label>
+    {% if article and article.published_at %}<p class="hint">Moving this article to drafts removes it from the public site.</p>{% endif %}
+    <div class="actions">
+      <button class="secondary" name="action" value="draft">{{ 'Move to drafts' if article and article.published_at else 'Save draft' }}</button>
+      <button name="action" value="publish">{{ 'Update article' if article and article.published_at else 'Publish' }}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block metadata %}
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ article.title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+{% if schema.image %}<meta property="og:image" content="{{ schema.image }}">{% endif %}
+<script type="application/ld+json">{{ schema|tojson }}</script>
+{% endblock %}
+{% block content %}
+<article class="article">
+  <header class="reading">
+    <a class="label" href="{{ url_for('public.category', category=article.category) }}">{{ categories[article.category] }}</a>
+    <h1>{{ article.title }}</h1>
+    <p class="summary">{{ article.summary }}</p>
+    <p class="byline">By {{ article.username }} · <time datetime="{{ article.published_at }}">{{ article.published_at[:10] }}</time></p>
+  </header>
+  {% if article.cover %}
+  <img class="article-cover" src="{{ url_for('public.cover', name=article.cover) }}" alt="{{ article.cover_alt }}">
+  {% endif %}
+  <div class="reading body">
+    {% for paragraph in article.body.split('\n\n') %}
+    {% if paragraph.strip() %}<p>{{ paragraph.strip() }}</p>{% endif %}
+    {% endfor %}
+  </div>
+</article>
+{% endblock %}

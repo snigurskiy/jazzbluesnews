@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title }} | {% endif %}Jazz Blues News</title>
+  {% if canonical %}
+  <link rel="canonical" href="{{ canonical }}">
+  <meta name="description" content="{{ description or ('Jazz and blues news, new releases and festival coverage.' if not title else title ~ ' coverage from Jazz Blues News.') }}">
+  {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  {% block metadata %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+  <div class="shell masthead">
+    {% if front_page %}<h1 class="wordmark">{% else %}<div class="wordmark">{% endif %}
+    <a class="brand" href="{{ url_for('public.home') }}">Jazz<span>&amp;</span>Blues <i>News</i></a>
+    {% if front_page %}</h1>{% else %}</div>{% endif %}
+  </div>
+  <div class="nav-bar">
+    <nav class="shell main-nav" aria-label="Sections">
+      <a href="{{ url_for('public.home') }}"{% if request.endpoint == 'public.home' %} aria-current="page"{% endif %}>Home</a>
+      {% for slug, label in categories.items() %}
+      <a data-section="{{ slug }}" href="{{ url_for('public.category', category=slug) }}"{% if slug == selected %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</header>
+<main class="shell" id="main">
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer"><div class="shell footer-inner">
+  <span>Jazz &amp; Blues News</span>
+  <a href="{{ url_for('desk.index') }}">Editorial desk</a>
+  <a href="#top">Back to top ↑</a>
+</div></footer>
+</body>
+</html>

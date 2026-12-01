@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% macro cover(item, eager=false) %}
+  {% if item.cover %}
+  <img src="{{ url_for('public.cover', name=item.cover) }}" alt="{{ item.cover_alt }}"{% if not eager %} loading="lazy"{% endif %} decoding="async">
+  {% endif %}
+{% endmacro %}
+{% macro headline(item) %}
+  <h3><a href="{{ url_for('public.article', slug=item.slug) }}">{{ item.title }}</a></h3>
+{% endmacro %}
+{% macro date(item) %}
+  <time datetime="{{ item.published_at }}">{{ item.published_at[:10] }}</time>
+{% endmacro %}
+{% macro tag(item) %}
+  <a class="tag" href="{{ url_for('public.category', category=item.category) }}">{{ categories[item.category] }}</a>
+{% endmacro %}
+{% block content %}
+{% if not front_page %}
+<h1>{{ title or 'Latest stories' }}</h1>
+{% endif %}
+{% if front_page and spotlight %}
+<nav class="news-strip" aria-label="Recent headlines">
+  <a class="strip-title" href="#latest">Latest</a>
+  {% for item in spotlight %}
+  <a href="{{ url_for('public.article', slug=item.slug) }}">{{ item.title }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+{% if lead %}
+<section class="feature-layout" aria-labelledby="featured-heading">
+  <div>
+    <h2 class="section-title" id="featured-heading">Featured story</h2>
+    <article class="feature{% if not lead.cover %} without-cover{% endif %}">
+      {{ cover(lead, true) }}
+      <div class="feature-copy">
+        {{ tag(lead) }}
+        {{ headline(lead) }}
+        <p>{{ lead.summary }}</p>
+        {{ date(lead) }}
+      </div>
+    </article>
+  </div>
+  {% if spotlight %}
+  <div>
+    <h2 class="section-title">In the spotlight</h2>
+    <div class="spotlight-list">
+      {% for item in spotlight %}
+      <article class="spotlight{% if not item.cover %} without-cover{% endif %}">
+        {{ cover(item, true) }}
+        <div>{{ tag(item) }}{{ headline(item) }}</div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if releases %}
+<section class="releases" aria-labelledby="releases-heading">
+  <div class="section-heading">
+    <h2 class="section-title" id="releases-heading">New releases</h2>
+    <a href="{{ url_for('public.category', category='releases') }}">All releases →</a>
+  </div>
+  <div class="release-grid">
+    {% for item in releases %}
+    <article class="release-card">
+      {% if item.cover %}<div class="card-image">{{ cover(item) }}</div>{% endif %}
+      <div class="story-copy">{{ headline(item) }}{{ date(item) }}</div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="editorial-layout{% if not front_page %} single-column{% endif %}">
+  <section id="latest" aria-label="Latest stories">
+    {% if front_page %}<h2 class="section-title">Latest stories</h2>{% endif %}
+    {% for item in articles %}
+    <article class="feed-card{% if not item.cover %} without-cover{% endif %}">
+      {% if item.cover %}<div class="card-image">{{ cover(item) }}</div>{% endif %}
+      <div class="story-copy">
+        {{ tag(item) }}
+        {{ headline(item) }}
+        {{ date(item) }}
+        <p>{{ item.summary }}</p>
+      </div>
+    </article>
+    {% else %}
+    {% if not lead %}<p class="empty">No published stories yet.</p>{% endif %}
+    {% endfor %}
+    {% if previous or next_page %}
+    <nav class="pagination" aria-label="Pages">
+      {% if previous %}<a href="{{ previous }}">← Newer stories</a>{% endif %}
+      {% if next_page %}<a href="{{ next_page }}">Older stories →</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+
+  {% if front_page %}
+  <aside class="sidebar" aria-labelledby="browse-heading">
+    <h2 class="section-title" id="browse-heading">Browse by section</h2>
+    <ul class="section-links">
+      {% for slug, label in categories.items() %}
+      <li><a href="{{ url_for('public.category', category=slug) }}">{{ label }} <span aria-hidden="true">→</span></a></li>
+      {% endfor %}
+    </ul>
+    {% if festivals %}
+    <h2 class="section-title">Festival coverage</h2>
+    <ul class="section-links">
+      {% for item in festivals %}
+      <li><a href="{{ url_for('public.article', slug=item.slug) }}">{{ item.title }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}
